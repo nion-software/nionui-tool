@@ -2482,6 +2482,67 @@ static PyObject *DocumentWindow_insertMenu(PyObject * /*self*/, PyObject *args)
     return WrapQObject(menu);
 }
 
+static PyObject *DocumentWindow_isActive(PyObject * /*self*/, PyObject *args)
+{
+    if (qApp->thread() != QThread::currentThread())
+    {
+        PythonSupport::instance()->setErrorString("Must be called on UI thread.");
+        return NULL;
+    }
+
+    PyObject *obj0 = NULL;
+    if (!PythonSupport::instance()->parse()(args, "O", &obj0))
+        return NULL;
+
+    DocumentWindow *document_window = Unwrap<DocumentWindow>(obj0);
+    if (document_window == NULL)
+        return NULL;
+
+    return PythonSupport::instance()->build()("b", document_window->isActiveWindow());
+}
+
+static PyObject *DocumentWindow_lower(PyObject * /*self*/, PyObject *args)
+{
+    if (qApp->thread() != QThread::currentThread())
+    {
+        PythonSupport::instance()->setErrorString("Must be called on UI thread.");
+        return NULL;
+    }
+
+    PyObject *obj0 = NULL;
+    if (!PythonSupport::instance()->parse()(args, "O", &obj0))
+        return NULL;
+
+    DocumentWindow *document_window = Unwrap<DocumentWindow>(obj0);
+    if (document_window == NULL)
+        return NULL;
+
+    document_window->lower();
+
+    return PythonSupport::instance()->getNoneReturnValue();
+}
+
+static PyObject *DocumentWindow_raise(PyObject * /*self*/, PyObject *args)
+{
+    if (qApp->thread() != QThread::currentThread())
+    {
+        PythonSupport::instance()->setErrorString("Must be called on UI thread.");
+        return NULL;
+    }
+
+    PyObject *obj0 = NULL;
+    if (!PythonSupport::instance()->parse()(args, "O", &obj0))
+        return NULL;
+
+    DocumentWindow *document_window = Unwrap<DocumentWindow>(obj0);
+    if (document_window == NULL)
+        return NULL;
+
+    document_window->raise();
+
+    return PythonSupport::instance()->getNoneReturnValue();
+}
+
 static PyObject *DocumentWindow_removeDockWidget(PyObject * /*self*/, PyObject *args)
 {
     if (qApp->thread() != QThread::currentThread())
@@ -2833,6 +2894,28 @@ static PyObject *DocumentWindow_tabifyDockWidgets(PyObject * /*self*/, PyObject 
         return NULL;
 
     document_window->tabifyDockWidget(dock_widget1, dock_widget2);
+
+    return PythonSupport::instance()->getNoneReturnValue();
+}
+
+static PyObject *DocumentWindow_unminimize(PyObject * /*self*/, PyObject *args)
+{
+    if (qApp->thread() != QThread::currentThread())
+    {
+        PythonSupport::instance()->setErrorString("Must be called on UI thread.");
+        return NULL;
+    }
+
+    PyObject *obj0 = NULL;
+    if (!PythonSupport::instance()->parse()(args, "O", &obj0))
+        return NULL;
+
+    DocumentWindow *document_window = Unwrap<DocumentWindow>(obj0);
+    if (document_window == NULL)
+        return NULL;
+
+    // clear only the minimized state, so that a window which was maximized or full screen returns to it.
+    document_window->setWindowState(document_window->windowState() & ~Qt::WindowMinimized);
 
     return PythonSupport::instance()->getNoneReturnValue();
 }
@@ -6812,6 +6895,9 @@ static PyMethodDef Methods[] = {
     {"DocumentWindow_getScreenSize", DocumentWindow_getScreenSize, METH_VARARGS, "DocumentWindow_getScreenSize."},
     {"DocumentWindow_getScreenDPIInfo", DocumentWindow_getScreenDPIInfo , METH_VARARGS, "DocumentWindow_getScreenDPIInfo"},
     {"DocumentWindow_insertMenu", DocumentWindow_insertMenu, METH_VARARGS, "DocumentWindow_insertMenu."},
+    {"DocumentWindow_isActive", DocumentWindow_isActive, METH_VARARGS, "DocumentWindow_isActive."},
+    {"DocumentWindow_lower", DocumentWindow_lower, METH_VARARGS, "DocumentWindow_lower."},
+    {"DocumentWindow_raise", DocumentWindow_raise, METH_VARARGS, "DocumentWindow_raise."},
     {"DocumentWindow_removeDockWidget", DocumentWindow_removeDockWidget, METH_VARARGS, "DocumentWindow_removeDockWidget."},
     {"DocumentWindow_restore", DocumentWindow_restore, METH_VARARGS, "DocumentWindow_restore."},
     {"DocumentWindow_save", DocumentWindow_save, METH_VARARGS, "DocumentWindow_save."},
@@ -6824,6 +6910,7 @@ static PyMethodDef Methods[] = {
     {"DocumentWindow_setWindowStyle", DocumentWindow_setWindowStyle, METH_VARARGS, "DocumentWindow_setWindowStyle."},
     {"DocumentWindow_show", DocumentWindow_show, METH_VARARGS, "DocumentWindow_show."},
     {"DocumentWindow_tabifyDockWidgets", DocumentWindow_tabifyDockWidgets, METH_VARARGS, "DocumentWindow_tabifyDockWidgets."},
+    {"DocumentWindow_unminimize", DocumentWindow_unminimize, METH_VARARGS, "DocumentWindow_unminimize."},
 
     {"Drag_connect", Drag_connect, METH_VARARGS, "Drag_connect."},
     {"Drag_create", Drag_create, METH_VARARGS, "Drag_create."},
